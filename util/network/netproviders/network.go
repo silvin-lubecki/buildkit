@@ -7,12 +7,14 @@ import (
 	"github.com/moby/buildkit/solver/pb"
 	"github.com/moby/buildkit/util/network"
 	"github.com/moby/buildkit/util/network/cniprovider"
+	"github.com/moby/buildkit/util/network/sessionprovider"
 	"github.com/pkg/errors"
 )
 
 type Opt struct {
-	CNI  cniprovider.Opt
-	Mode string
+	CNI     cniprovider.Opt
+	Session sessionprovider.Opt
+	Mode    string
 }
 
 // Providers returns the network provider set.
@@ -64,8 +66,9 @@ func Providers(opt Opt) (providers map[pb.NetMode]network.Provider, resolvedMode
 	}
 
 	providers = map[pb.NetMode]network.Provider{
-		pb.NetMode_UNSET: defaultProvider,
-		pb.NetMode_NONE:  network.NewNoneProvider(),
+		pb.NetMode_UNSET:   defaultProvider,
+		pb.NetMode_NONE:    network.NewNoneProvider(),
+		pb.NetMode_SESSION: sessionprovider.New(opt.Session),
 	}
 
 	if hostProvider, ok := getHostProvider(); ok {
